@@ -96,7 +96,7 @@
 /* Pure ESPN normalization, fact extraction, scoring, and ranking. No I/O or UI. */
 (function (root) {
     'use strict';
-    const EXTRACTION_VERSION = 6;
+    const EXTRACTION_VERSION = 7;
     const RULES_VERSION = 3;
     const POLICY = Object.freeze({ recommendation: 6, oneStar: 8 });
     const number = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
@@ -224,19 +224,43 @@
         const teams = summary?.header?.competitions?.[0]?.competitors || [];
         const sideFor = id => id === null || id === undefined || id === '' ? null :
             teams.find(t => (t.id || t.team?.id) != null && String(t.id || t.team?.id) === String(id))?.homeAway;
+        const scoringSideFor = play => sideFor(play.scoringTeam) ||
+            (['67','68','59'].includes(play.playType) ? sideFor(play.start?.team?.id) : null);
         const scoringBeforeFor = play => {
-            const side = sideFor(play.scoringTeam) ||
-                (['67','68','59'].includes(play.playType) ? sideFor(play.start?.team?.id) : null);
+            const side = scoringSideFor(play);
             const points = play.scoringType === 'field-goal' ? 3 :
+                play.scoringType === 'safety' ? 2 :
                 play.scoringType === 'touchdown' && play.conversion !== null && play.conversion >= 0 && play.conversion <= 2 ? 6 + play.conversion : null;
             return play.scoring && side && points !== null && play[side] >= points ?
                 {home:play.home-(side === 'home' ? points : 0), away:play.away-(side === 'away' ? points : 0)} : null;
         };
+        const POST_SCORE_ADMIN_TYPES = new Set(['2', '8', '21', '65', '66', '74', '75', '79']);
+        const sameScore = (a, b) => !!a && !!b && a.home === b.home && a.away === b.away;
         // Reconciliation detects contradictions, never establishes completeness.
-        let observed = null;
+        // ESPN folds a touchdown's eventual PAT/2-pt conversion into the TD play
+        // and occasionally stamps same-clock post-score administrative/Try plays
+        // (penalties, timeouts) with the pre-conversion or pre-score snapshot.
+        // Exclude verified stale snapshots so they neither trigger false
+        // contradictions nor fabricate phantom transitions downstream.
+        let observed = null, lastScoring = null;
+        const reconciled = [];
         for (const p of plays) {
-            if (p.home === null || p.away === null) continue;
+            if (p.home === null || p.away === null) {
+                lastScoring = null;
+                reconciled.push(p);
+                continue;
+            }
             const scoringBefore = scoringBeforeFor(p);
+            const isPostScoreAdmin = lastScoring && p.scoreless && POST_SCORE_ADMIN_TYPES.has(p.playType) &&
+                p.drive !== null && p.drive === lastScoring.play.drive &&
+                p.period !== null && p.period === lastScoring.play.period &&
+                p.clock !== null && p.clock === lastScoring.play.clock;
+            if (isPostScoreAdmin && (p.home < lastScoring.play.home || p.away < lastScoring.play.away) &&
+                p.home <= lastScoring.play.home && p.away <= lastScoring.play.away &&
+                (sameScore(p, lastScoring.preConversion) || sameScore(p, lastScoring.before))) {
+                continue;
+            }
+            if (!isPostScoreAdmin) lastScoring = null;
             const anchor = p.period === 3 ? context.halftime : p.period === 4 ? context.endQ3 : null;
             if (scoringBefore && ((anchor && (scoringBefore.home < anchor.home || scoringBefore.away < anchor.away)) ||
                 (observed && observed.period === p.period && (scoringBefore.home < observed.home || scoringBefore.away < observed.away)))) {
@@ -252,7 +276,19 @@
                 result.unavailable = 'Score history contradicts scoreboard context';
                 return result;
             }
+            if (p.scoring && p.drive !== null && p.period !== null && p.clock !== null) {
+                const before = scoringBefore || (observed && observed.period === p.period &&
+                    (observed.home < p.home || observed.away < p.away) ? { home: observed.home, away: observed.away } : null);
+                const side = scoringSideFor(p) || (before && p.home > before.home && p.away === before.away ? 'home' :
+                    before && p.away > before.away && p.home === before.home ? 'away' : null);
+                const preConversionCandidate = p.scoringType === 'touchdown' && side && p.conversion !== null && p.conversion > 0 && p.conversion <= 2 &&
+                    p[side] >= p.conversion ? { home: p.home - (side === 'home' ? p.conversion : 0), away: p.away - (side === 'away' ? p.conversion : 0) } : null;
+                const preConversion = before && preConversionCandidate &&
+                    preConversionCandidate.home >= before.home && preConversionCandidate.away >= before.away ? preConversionCandidate : null;
+                lastScoring = before ? { play: p, before, preConversion } : null;
+            }
             observed = p;
+            reconciled.push(p);
         }
         const leader = p => p.home > p.away ? 'home' : p.away > p.home ? 'away' : 'tie';
         const valid = p => p && p.home !== null && p.away !== null;
@@ -260,7 +296,7 @@
         let q4ClockUpperBound = null;
         const maxima = { home:{ secondHalfDeficit:0, fourthQuarterDeficit:0, erasedSecondHalfDeficit:0, erasedFourthQuarterDeficit:0 },
             away:{ secondHalfDeficit:0, fourthQuarterDeficit:0, erasedSecondHalfDeficit:0, erasedFourthQuarterDeficit:0 } };
-        for (const play of plays) {
+        for (const play of reconciled) {
             if (!valid(play)) { priorPossession = null; continue; }
             const currentLeader = leader(play);
             // Monotone observations prove at least one switch even across a gap.
@@ -359,7 +395,7 @@
             const earned = Math.max(maxima.home[key],maxima.away[key]);
             if (earned > 0) result[field] = earned;
         }
-        if (plays.length) result.comebackFacts = maxima;
+        if (reconciled.length) result.comebackFacts = maxima;
         return result;
     }
 

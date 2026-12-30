@@ -68,10 +68,16 @@ scoreboard facts, not evidence that subsequent Q4 history is complete.
 
 Use verified play states to corroborate anchors when possible. Conflicting source
 evidence makes affected temporal facts unavailable rather than authorizing a
-fabricated transition. Test a game whose only known entering deficit comes from
-quarter totals and whose first Q3/Q4 play erases it, plus a cached anchor mismatch
-on a later scoreboard load. Do not depend on unverified summary-header linescores
-as an implicit second route for these anchors.
+fabricated transition. Because ESPN folds a touchdown's eventual conversion into
+the touchdown play's post-play score and occasionally stamps same-clock
+post-score administrative plays (penalties on the try, timeouts) in the same
+drive with the pre-conversion or pre-score snapshot, reconciliation excludes
+those verified stale snapshots before extracting temporal metrics rather than
+treating them as score contradictions or new score states. Test a game whose
+only known entering deficit comes from quarter totals and whose first Q3/Q4 play
+erases it, plus a cached anchor mismatch on a later scoreboard load. Do not
+depend on unverified summary-header linescores as an implicit second route for
+these anchors.
 
 See [temporal facts](extraction-temporal.md), [partial evidence](extraction-evidence.md),
 and [fixture evidence](fixture-evidence.md).

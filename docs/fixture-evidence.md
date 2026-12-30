@@ -59,6 +59,20 @@ scoring identity. These establish an independently reconstructable 27–35 to
 project the recorded event schema to 5:01, 5:00, 4:59 and 0:00 without network
 requests.
 
+`espn-401873080-pat-penalty.json` records allowlisted scoreboard and second-half
+summary drives from the November 26, 2026 Philadelphia at Dallas 39–38 game
+(2026 Week 12). After Dallas's Q4 10:11 touchdown (`homeScore: 38`,
+`pointAfterAttempt.value: 1`), ESPN emits an intervening false-start penalty on
+the extra-point attempt (`type.id: "8"`, `scoringPlay: false`, same drive and
+clock) stamped with the pre-conversion score (`homeScore: 37`) before the next
+record returns to `38`. ESPN similarly stamps post-score official timeouts at
+the same drive and clock with the pre-score snapshot in some games (for example,
+2026 Week 12 NYJ at MIA after a Q1 field goal). Reconciliation excludes verified
+same-drive, same-period, same-clock administrative plays whose score matches the
+preceding scoring play's exact pre-conversion or pre-score state so they neither
+reject valid play history nor fabricate phantom score transitions, while
+continuing to reject genuine score contradictions.
+
 Tests also omit a scored drive record while retaining its matching scoring-log
 record. The adapter consumes the latter once by stable ID, preserving positive
 scoring evidence when the drive collection is partial. A scoring-log touchdown

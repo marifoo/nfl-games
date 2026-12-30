@@ -1,0 +1,681 @@
+{
+  "sources": {
+    "scoreboard": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?week=12&seasontype=2&dates=2026&limit=1000",
+    "summary": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873080"
+  },
+  "game": {
+    "id": "401873080",
+    "date": "2026-11-26T21:30Z",
+    "season": {
+      "type": 2
+    },
+    "status": {
+      "period": 4,
+      "type": {
+        "state": "post",
+        "completed": true,
+        "shortDetail": "Final"
+      }
+    },
+    "competitions": [
+      {
+        "competitors": [
+          {
+            "id": "6",
+            "homeAway": "home",
+            "score": "38",
+            "team": {
+              "id": "6",
+              "displayName": "Dallas Cowboys",
+              "abbreviation": "DAL"
+            },
+            "linescores": [
+              {
+                "value": 14
+              },
+              {
+                "value": 14
+              },
+              {
+                "value": 3
+              },
+              {
+                "value": 7
+              }
+            ],
+            "records": [
+              {
+                "type": "total",
+                "summary": "5-7"
+              }
+            ]
+          },
+          {
+            "id": "21",
+            "homeAway": "away",
+            "score": "39",
+            "team": {
+              "id": "21",
+              "displayName": "Philadelphia Eagles",
+              "abbreviation": "PHI"
+            },
+            "linescores": [
+              {
+                "value": 0
+              },
+              {
+                "value": 10
+              },
+              {
+                "value": 7
+              },
+              {
+                "value": 22
+              }
+            ],
+            "records": [
+              {
+                "type": "total",
+                "summary": "4-7"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "header": {
+      "competitions": [
+        {
+          "competitors": [
+            {
+              "id": "6",
+              "homeAway": "home"
+            },
+            {
+              "id": "21",
+              "homeAway": "away"
+            }
+          ]
+        }
+      ]
+    },
+    "drives": {
+      "previous": [
+        {
+          "id": "40187308014",
+          "plays": [
+            {
+              "id": "4018730802937",
+              "sequenceNumber": "293700",
+              "homeScore": 31,
+              "awayScore": 10,
+              "period": {
+                "number": 3
+              },
+              "clock": {
+                "displayValue": "3:35"
+              },
+              "scoringPlay": true,
+              "type": {
+                "id": "59",
+                "text": "Field Goal Good"
+              },
+              "isTurnover": false,
+              "scoringType": {
+                "name": "field-goal"
+              },
+              "start": {
+                "down": 4,
+                "team": {
+                  "id": "6"
+                }
+              },
+              "end": {
+                "down": -1,
+                "team": {
+                  "id": "6"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "40187308015",
+          "plays": [
+            {
+              "id": "4018730803115",
+              "sequenceNumber": "311500",
+              "homeScore": 31,
+              "awayScore": 17,
+              "period": {
+                "number": 3
+              },
+              "clock": {
+                "displayValue": "0:15"
+              },
+              "scoringPlay": true,
+              "type": {
+                "id": "67",
+                "text": "Passing Touchdown"
+              },
+              "isTurnover": false,
+              "scoringType": {
+                "name": "touchdown"
+              },
+              "pointAfterAttempt": {
+                "value": 1
+              },
+              "start": {
+                "down": 1,
+                "team": {
+                  "id": "21"
+                }
+              },
+              "end": {
+                "down": -1,
+                "team": {
+                  "id": "21"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "40187308017",
+          "plays": [
+            {
+              "id": "4018730803522",
+              "sequenceNumber": "352200",
+              "homeScore": 31,
+              "awayScore": 24,
+              "period": {
+                "number": 4
+              },
+              "clock": {
+                "displayValue": "10:57"
+              },
+              "scoringPlay": false,
+              "type": {
+                "id": "5",
+                "text": "Rush"
+              },
+              "isTurnover": false,
+              "start": {
+                "down": 1,
+                "team": {
+                  "id": "6"
+                }
+              },
+              "end": {
+                "down": 2,
+                "team": {
+                  "id": "6"
+                }
+              }
+            },
+            {
+              "id": "4018730803546",
+              "sequenceNumber": "354600",
+              "homeScore": 38,
+              "awayScore": 24,
+              "period": {
+                "number": 4
+              },
+              "clock": {
+                "displayValue": "10:11"
+              },
+              "scoringPlay": true,
+              "type": {
+                "id": "68",
+                "text": "Rushing Touchdown"
+              },
+              "isTurnover": false,
+              "scoringType": {
+                "name": "touchdown"
+              },
+              "pointAfterAttempt": {
+                "value": 1
+              },
+              "start": {
+                "down": 2,
+                "team": {
+                  "id": "6"
+                }
+              },
+              "end": {
+                "down": -1,
+                "team": {
+                  "id": "6"
+                }
+              }
+            },
+            {
+              "id": "4018730803574",
+              "sequenceNumber": "357400",
+              "homeScore": 37,
+              "awayScore": 24,
+              "period": {
+                "number": 4
+              },
+              "clock": {
+                "displayValue": "10:11"
+              },
+              "scoringPlay": false,
+              "type": {
+                "id": "8",
+                "text": "Penalty"
+              },
+              "isTurnover": false,
+              "start": {
+                "down": 0,
+                "team": {
+                  "id": "6"
+                }
+              },
+              "end": {
+                "down": 0
+              }
+            },
+            {
+              "id": "4018730803608",
+              "sequenceNumber": "360800",
+              "homeScore": 38,
+              "awayScore": 24,
+              "period": {
+                "number": 4
+              },
+              "clock": {
+                "displayValue": "10:11"
+              },
+              "scoringPlay": false,
+              "type": {
+                "id": "74",
+                "text": "Official Timeout"
+              },
+              "isTurnover": false,
+              "start": {
+                "down": 1,
+                "team": {
+                  "id": "6"
+                }
+              },
+              "end": {
+                "down": 1,
+                "team": {
+                  "id": "6"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "40187308018",
+          "plays": [
+            {
+              "id": "4018730803705",
+              "sequenceNumber": "370500",
+              "homeScore": 38,
+              "awayScore": 30,
+              "period": {
+                "number": 4
+              },
+              "clock": {
+                "displayValue": "9:09"
+              },
+              "scoringPlay": true,
+              "type": {
+                "id": "68",
+                "text": "Rushing Touchdown"
+              },
+              "isTurnover": false,
+              "scoringType": {
+                "name": "touchdown"
+              },
+              "pointAfterAttempt": {
+                "value": 0
+              },
+              "start": {
+                "down": 1,
+                "team": {
+                  "id": "21"
+                }
+              },
+              "end": {
+                "down": -1,
+                "team": {
+                  "id": "21"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "40187308022",
+          "plays": [
+            {
+              "id": "4018730804287",
+              "sequenceNumber": "428700",
+              "homeScore": 38,
+              "awayScore": 30,
+              "period": {
+                "number": 4
+              },
+              "clock": {
+                "displayValue": "2:49"
+              },
+              "scoringPlay": false,
+              "type": {
+                "id": "24",
+                "text": "Pass Reception"
+              },
+              "isTurnover": false,
+              "start": {
+                "down": 1,
+                "team": {
+                  "id": "21"
+                }
+              },
+              "end": {
+                "down": 2,
+                "team": {
+                  "id": "21"
+                }
+              }
+            },
+            {
+              "id": "4018730804312",
+              "sequenceNumber": "431200",
+              "homeScore": 38,
+              "awayScore": 36,
+              "period": {
+                "number": 4
+              },
+              "clock": {
+                "displayValue": "2:10"
+              },
+              "scoringPlay": true,
+              "type": {
+                "id": "67",
+                "text": "Passing Touchdown"
+              },
+              "isTurnover": false,
+              "scoringType": {
+                "name": "touchdown"
+              },
+              "pointAfterAttempt": {
+                "value": 0
+              },
+              "start": {
+                "down": 2,
+                "team": {
+                  "id": "21"
+                }
+              },
+              "end": {
+                "down": -1,
+                "team": {
+                  "id": "21"
+                }
+              }
+            },
+            {
+              "id": "4018730804338",
+              "sequenceNumber": "433800",
+              "homeScore": 38,
+              "awayScore": 36,
+              "period": {
+                "number": 4
+              },
+              "clock": {
+                "displayValue": "2:10"
+              },
+              "scoringPlay": false,
+              "type": {
+                "id": "8",
+                "text": "Penalty"
+              },
+              "isTurnover": false,
+              "start": {
+                "down": 0,
+                "team": {
+                  "id": "21"
+                }
+              },
+              "end": {
+                "down": 0
+              }
+            }
+          ]
+        },
+        {
+          "id": "40187308024",
+          "plays": [
+            {
+              "id": "4018730804714",
+              "sequenceNumber": "471400",
+              "homeScore": 38,
+              "awayScore": 36,
+              "period": {
+                "number": 4
+              },
+              "clock": {
+                "displayValue": "0:11"
+              },
+              "scoringPlay": false,
+              "type": {
+                "id": "8",
+                "text": "Penalty"
+              },
+              "isTurnover": false,
+              "start": {
+                "down": 3,
+                "team": {
+                  "id": "21"
+                }
+              },
+              "end": {
+                "down": 3,
+                "team": {
+                  "id": "21"
+                }
+              }
+            },
+            {
+              "id": "4018730804738",
+              "sequenceNumber": "473800",
+              "homeScore": 38,
+              "awayScore": 36,
+              "period": {
+                "number": 4
+              },
+              "clock": {
+                "displayValue": "0:11"
+              },
+              "scoringPlay": false,
+              "type": {
+                "id": "3",
+                "text": "Pass Incompletion"
+              },
+              "isTurnover": false,
+              "start": {
+                "down": 3,
+                "team": {
+                  "id": "21"
+                }
+              },
+              "end": {
+                "down": 4,
+                "team": {
+                  "id": "21"
+                }
+              }
+            },
+            {
+              "id": "4018730804781",
+              "sequenceNumber": "478100",
+              "homeScore": 38,
+              "awayScore": 39,
+              "period": {
+                "number": 4
+              },
+              "clock": {
+                "displayValue": "0:02"
+              },
+              "scoringPlay": true,
+              "type": {
+                "id": "59",
+                "text": "Field Goal Good"
+              },
+              "isTurnover": false,
+              "scoringType": {
+                "name": "field-goal"
+              },
+              "start": {
+                "down": 4,
+                "team": {
+                  "id": "21"
+                }
+              },
+              "end": {
+                "down": -1,
+                "team": {
+                  "id": "21"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "scoringPlays": [
+      {
+        "id": "4018730802937",
+        "homeScore": 31,
+        "awayScore": 10,
+        "period": {
+          "number": 3
+        },
+        "clock": {
+          "displayValue": "3:35"
+        },
+        "scoringType": {
+          "name": "field-goal"
+        },
+        "type": {
+          "id": "59",
+          "text": "Field Goal Good"
+        },
+        "team": {
+          "id": "6"
+        }
+      },
+      {
+        "id": "4018730803115",
+        "homeScore": 31,
+        "awayScore": 17,
+        "period": {
+          "number": 3
+        },
+        "clock": {
+          "displayValue": "0:15"
+        },
+        "scoringType": {
+          "name": "touchdown"
+        },
+        "type": {
+          "id": "67",
+          "text": "Passing Touchdown"
+        },
+        "team": {
+          "id": "21"
+        }
+      },
+      {
+        "id": "4018730803546",
+        "homeScore": 38,
+        "awayScore": 24,
+        "period": {
+          "number": 4
+        },
+        "clock": {
+          "displayValue": "10:11"
+        },
+        "scoringType": {
+          "name": "touchdown"
+        },
+        "type": {
+          "id": "68",
+          "text": "Rushing Touchdown"
+        },
+        "team": {
+          "id": "6"
+        }
+      },
+      {
+        "id": "4018730803705",
+        "homeScore": 38,
+        "awayScore": 30,
+        "period": {
+          "number": 4
+        },
+        "clock": {
+          "displayValue": "9:09"
+        },
+        "scoringType": {
+          "name": "touchdown"
+        },
+        "type": {
+          "id": "68",
+          "text": "Rushing Touchdown"
+        },
+        "team": {
+          "id": "21"
+        }
+      },
+      {
+        "id": "4018730804312",
+        "homeScore": 38,
+        "awayScore": 36,
+        "period": {
+          "number": 4
+        },
+        "clock": {
+          "displayValue": "2:10"
+        },
+        "scoringType": {
+          "name": "touchdown"
+        },
+        "type": {
+          "id": "67",
+          "text": "Passing Touchdown"
+        },
+        "team": {
+          "id": "21"
+        }
+      },
+      {
+        "id": "4018730804781",
+        "homeScore": 38,
+        "awayScore": 39,
+        "period": {
+          "number": 4
+        },
+        "clock": {
+          "displayValue": "0:02"
+        },
+        "scoringType": {
+          "name": "field-goal"
+        },
+        "type": {
+          "id": "59",
+          "text": "Field Goal Good"
+        },
+        "team": {
+          "id": "21"
+        }
+      }
+    ]
+  }
+}
