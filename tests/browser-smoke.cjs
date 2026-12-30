@@ -35,7 +35,7 @@ function gameSummary(id) {
     return result;
 }
 const server = http.createServer((req, res) => {
-    if (!['/', '/Summerall-Suggests/', '/Summerall-Suggests/index.html'].includes(req.url)) { res.writeHead(404); res.end(); return; }
+    if (!['/', '/nfl-games/', '/nfl-games/index.html'].includes(req.url)) { res.writeHead(404); res.end(); return; }
     res.setHeader('Content-Type', 'text/html');
     res.end(fs.readFileSync(standalone));
 });
@@ -47,7 +47,7 @@ const server = http.createServer((req, res) => {
         const base = `http://127.0.0.1:${server.address().port}`;
         const modes = [
             { label: 'static root', url: base + '/' },
-            { label: 'GitHub Pages repository subpath', url: base + '/Summerall-Suggests/' },
+            { label: 'GitHub Pages repository subpath', url: base + '/nfl-games/' },
             { label: 'copied local file with styling CDN blocked', url: pathToFileURL(standalone).href, blockCDN: true }
         ];
         for (const mode of modes) {
