@@ -10,7 +10,7 @@ node --test tests/*.test.cjs
 
 Tests load the canonical named script blocks from `index.html`; there are no
 duplicate scoring/cache implementations. The suite covers scoring boundaries and cumulative bonuses, comeback/tie semantics,
-capped category and zero points, missing data, star ties, compact serialization, independent
+capped category and zero points, missing data, star threshold and ranking ties, compact serialization, independent
 version changes, expiry preservation, eviction/quota/blocked storage, request sharing,
 refresh/clear races, sequential prefetch, and opt-in developer rendering. Browser
 smoke verification is also available with an installed Playwright package and

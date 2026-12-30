@@ -77,7 +77,11 @@ const server = http.createServer((req, res) => {
                 assert.equal(decision.evaluation.points, 10, mode.label + ': policy total');
                 assert.equal(decision.evaluation.rules.find(rule => rule.id === 'late-drama').points, 2);
                 assert.ok(decision.metrics.possessionEvidence.some(e => e.deficit === 1 && e.endClock <= 180));
-                assert.equal((await page.locator('#watchable-games').innerText()).match(/⭐/g).length, 3);
+                assert.equal((await page.locator('#watchable-games').innerText()).match(/⭐/g).length, 1);
+                const devText = await page.locator('#developer-content [data-game-id]').first().innerText();
+                assert.match(devText, /Recommendation threshold: ≥ 6 points/);
+                assert.match(devText, /Stars: 1/);
+                assert.match(devText, /At least 8 points; 1 star/);
 
                 if (!mode.blockCDN) {
                     await page.setViewportSize({ width: 390, height: 844 });

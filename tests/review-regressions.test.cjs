@@ -30,10 +30,13 @@ test('away-team comeback facts are symmetric and do not require a final win', ()
     assert.equal(away.leadChanges, home.leadChanges);
 });
 
-test('five-point games below a higher weekly winner have no stars', () => {
-    const ranked = W.rankWeek([6, 5, 4].map(points => ({ metrics: { completed: true }, evaluation: { points, watchable: true } })));
-    assert.deepEqual(ranked.map(item => item.ranking.stars), [3, 0, 0]);
-    assert.deepEqual(ranked.map(item => item.ranking.tiedForFirst), [true, false, false]);
+test('six- and seven-point games have no stars even when leading the week', () => {
+    const noStars = W.rankWeek([7, 6, 5].map(points => ({ metrics: { completed: true }, evaluation: { points, watchable: points >= 6 } })));
+    assert.deepEqual(noStars.map(item => item.ranking.stars), [0, 0, 0]);
+    assert.deepEqual(noStars.map(item => item.ranking.tiedForFirst), [true, false, false]);
+    const withStars = W.rankWeek([9, 8, 7].map(points => ({ metrics: { completed: true }, evaluation: { points, watchable: true } })));
+    assert.deepEqual(withStars.map(item => item.ranking.stars), [1, 1, 0]);
+    assert.deepEqual(withStars.map(item => item.ranking.tiedForFirst), [true, false, false]);
 });
 
 test('rules-only recalculation and repeated reads preserve the original metric expiry', () => {

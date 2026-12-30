@@ -97,8 +97,8 @@
 (function (root) {
     'use strict';
     const EXTRACTION_VERSION = 6;
-    const RULES_VERSION = 2;
-    const POLICY = Object.freeze({ recommendation: 3, oneStar: 6 });
+    const RULES_VERSION = 3;
+    const POLICY = Object.freeze({ recommendation: 6, oneStar: 8 });
     const number = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
 
     // This small rendering contract deliberately retains competition/team names;
@@ -511,18 +511,15 @@
 
     function rankWeek(games) {
         const completed = games.filter(item => item.metrics.completed);
-        const recommended = completed.filter(item => item.evaluation.watchable);
         const maximum = completed.length ? Math.max(...completed.map(item => item.evaluation.points)) : null;
-        const recommendedMaximum = recommended.length ? Math.max(...recommended.map(item => item.evaluation.points)) : null;
         return games.map(item => {
             const { points, watchable } = item.evaluation;
             const tiedForFirst = !!item.metrics.completed && points === maximum;
-            const winner = !!item.metrics.completed && watchable && points === recommendedMaximum;
-            const stars = !item.metrics.completed || !watchable ? 0 : winner ? 3 : points >= POLICY.oneStar ? 1 : 0;
+            const stars = !item.metrics.completed || !watchable ? 0 : points >= POLICY.oneStar ? 1 : 0;
             return { ...item, ranking: {
                 rank: item.metrics.completed ? 1 + completed.filter(other => other.evaluation.points > points).length : null,
                 weeklyMaximum: maximum, tiedForFirst, stars,
-                explanation: !watchable || !item.metrics.completed ? 'Not recommended; no stars' : winner ? 'Tied for highest recommended total; 3 stars' : points >= POLICY.oneStar ? 'At least 6 points; 1 star' : 'Recommended with 3–5 points below weekly maximum; no stars'
+                explanation: !watchable || !item.metrics.completed ? 'Not recommended; no stars' : points >= POLICY.oneStar ? `At least ${POLICY.oneStar} points; 1 star` : `Recommended with ${POLICY.recommendation}–${POLICY.oneStar - 1} points; no stars`
             } };
         }).sort((a, b) => Number(b.metrics.completed) - Number(a.metrics.completed) || b.evaluation.points - a.evaluation.points);
     }

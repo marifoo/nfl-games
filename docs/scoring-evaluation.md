@@ -17,11 +17,11 @@ Pregame records follow the [ESPN source assumption](data-sources.md).
 
 ## Ranking
 
-Apply the star precedence in the [scoring policy](scoring-new.md).
+Apply the recommendation and star thresholds in the [scoring policy](scoring-new.md).
 
 Preserve descending-point order and schedule order for ties. Keep completed-game
 rank and numeric weekly-maximum diagnostics useful even when no game qualifies;
-explain that a numerical leader below 3 receives no recommendation or stars.
+explain that a numerical leader below 6 receives no recommendation or stars.
 Scheduled/live games remain unranked.
 
 See [developer mode](developer-mode.md) for rendering and spoiler protections.

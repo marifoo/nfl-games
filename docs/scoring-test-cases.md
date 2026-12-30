@@ -1,5 +1,11 @@
 # Scoring migration acceptance cases
 
+> Historical migration acceptance matrix from the initial nine-category rollout
+> (rules v2). The recommendation cutoff and star policy were later updated to
+> 6+ recommended and 8+ single star without a weekly-leader bonus; see
+> [scoring-new.md](scoring-new.md) for the authoritative policy and
+> [verification](testing.md) for the current test suite.
+
 These cases record the acceptance matrix for the [scoring migration](scoring-implementation-plan.md).
 Run the commands in [verification](testing.md).
 

@@ -65,9 +65,10 @@ The maximum total is 14 points. There is no losing-record penalty.
 
 | Total | Treatment |
 |---|---|
-| Below 3 | Not recommended |
-| 3–5 | Recommended |
-| 6+ | Recommended with ⭐ |
-| Highest total among recommended games | ⭐⭐⭐, replacing any single star; award to every game tied for the highest total |
+| Below 6 | Not recommended |
+| 6–7 | Recommended (no star) |
+| 8+ | Recommended with ⭐ |
 
-If no game reaches 3 points, do not recommend or award stars to any game.
+If no game reaches 6 points, do not recommend or award stars to any game. Star
+awards depend solely on a game's own point total; there is no weekly-leader star
+bonus.

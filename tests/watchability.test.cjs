@@ -20,7 +20,7 @@ test('every rule traces its inputs, thresholds, applicability, and awarded point
     assert.ok(!result.rules.some(rule => rule.id === 'losing-teams'));
     assert.equal(result.rules.find(rule => rule.id === 'shootout').points, 0);
     assert.equal(result.points, result.rules.reduce((sum, rule) => sum + rule.points, 0));
-    assert.deepEqual(result.recommendation, { eligible: true, threshold: 3, points: 3, decision: true });
+    assert.deepEqual(result.recommendation, { eligible: true, threshold: 6, points: 3, decision: false });
     assert.deepEqual(W.evaluate(input), result);
     assert.equal(input.rules, undefined);
 });
@@ -55,17 +55,20 @@ test('extraction stores threshold-independent comeback facts and Q4 drama eviden
 });
 
 test('ranking is independent of evaluation, handles all ties and leaves inputs untouched', () => {
-    const items = [2, 4, 5, 5, 3].map((points, id) => ({ id, metrics: { completed: true }, evaluation: { points, watchable: points >= 3 } }));
+    const items = [5, 7, 8, 8, 6].map((points, id) => ({ id, metrics: { completed: true }, evaluation: { points, watchable: points >= 6 } }));
     const ranked = W.rankWeek(items);
     assert.deepEqual(ranked.map(item => item.id), [2, 3, 1, 4, 0]);
-    assert.deepEqual(ranked.map(item => item.ranking.stars), [3, 3, 0, 0, 0]);
+    assert.deepEqual(ranked.map(item => item.ranking.stars), [1, 1, 0, 0, 0]);
     assert.deepEqual(ranked.map(item => item.ranking.rank), [1, 1, 3, 4, 5]);
     assert.ok(items.every(item => item.ranking === undefined));
-    assert.deepEqual(W.rankWeek(items.slice(0, 2)).map(item => item.ranking.stars), [3, 0]);
+    assert.deepEqual(W.rankWeek(items.slice(0, 2)).map(item => item.ranking.stars), [0, 0]);
     assert.deepEqual(W.rankWeek([]), []);
     const pending = W.rankWeek([{ metrics: { completed: false }, evaluation: { points: 0, watchable: false } }])[0];
     assert.equal(pending.ranking.rank, null);
     assert.equal(pending.ranking.weeklyMaximum, null);
+    assert.equal(pending.ranking.stars, 0);
+    assert.equal(pending.ranking.tiedForFirst, false);
+    assert.equal(pending.ranking.explanation, 'Not recommended; no stars');
 });
 
 test('normalization allowlists rendering metadata and actual scores, excluding ESPN payload bulk', () => {

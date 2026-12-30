@@ -445,20 +445,39 @@ test('page uses final-score categories and complete-game summary coverage', () =
     for(const state of ['pre','in']) assert.equal(page.run(`shouldFetchSummary(${JSON.stringify(game('pending',state))})`),false);
 });
 
-test('rendered stars award every tied recommended leader three stars', async () => {
-    const fixtures = [game('a', 'post', '33', '31'), game('b', 'post', '32', '31'), game('c', 'post', '32', '31')];
-    const page = app(url => jsonResponse(url.includes('/summary?') ? summary() : scoreboard({ events: fixtures })));
+test('rendered stars award one star at eight points and none below eight', async () => {
+    const starGame = id => {
+        const fixture = game(id, 'post', '37', '36');
+        fixture.status.period = 5;
+        fixture.competitions[0].competitors[0].records[0].summary = '11-1';
+        fixture.competitions[0].competitors[1].records[0].summary = '10-2';
+        return fixture;
+    };
+    const sevenPointGame = id => {
+        const fixture = game(id, 'post', '37', '36');
+        fixture.status.period = 5;
+        return fixture;
+    };
+    const fixtures = [starGame('leader'), starGame('runner-up'), sevenPointGame('seven')];
+    const page = app(url => {
+        if (!url.includes('/summary?')) return jsonResponse(scoreboard({ events: fixtures }));
+        if (url.endsWith('event=leader')) {
+            return jsonResponse({ ...summary(), drives: { previous: [{ plays: [play(30, 36, 4), play(37, 36, 4)] }] } });
+        }
+        return jsonResponse(summary());
+    });
     await page.run('loadGames(11, 2, 2026)');
-    assert.equal((page.element('watchable-games').innerHTML.match(/⭐/g) || []).length, 9);
-    fixtures[0] = game('a', 'post', '32', '31');
+    // 9-point leader, 8-point runner-up, and 7-point game: 3 recommended, 1 star each for 9 and 8, 0 for 7.
+    assert.equal((page.element('watchable-games').innerHTML.match(/game-card/g) || []).length, 3);
+    assert.equal((page.element('watchable-games').innerHTML.match(/⭐/g) || []).length, 2);
+    fixtures.splice(0, fixtures.length, sevenPointGame('a'), game('b', 'post', '37', '36'));
     await page.run('loadGames(11, 2, 2026, true)');
-    assert.equal((page.element('watchable-games').innerHTML.match(/⭐/g) || []).length, 9);
-    fixtures[0] = game('a', 'post', '40', '3');
-    fixtures[1] = game('b', 'post', '24', '23');
-    fixtures[1].competitions[0].competitors.forEach(team => { team.records[0].summary = '0-0'; });
-    fixtures.splice(2);
+    assert.equal((page.element('watchable-games').innerHTML.match(/game-card/g) || []).length, 2);
+    assert.equal((page.element('watchable-games').innerHTML.match(/⭐/g) || []).length, 0);
+    fixtures.splice(0, fixtures.length, game('a', 'post', '40', '3'), game('b', 'post', '33', '31'));
     await page.run('loadGames(11, 2, 2026, true)');
-    assert.equal((page.element('watchable-games').innerHTML.match(/⭐/g) || []).length, 3);
+    assert.equal(page.element('watchable-games').innerHTML, '');
+    assert.equal(page.element('spoiler-count').textContent, 2);
 });
 
 test('an older foreground load cannot replace a newer refresh on screen', async () => {
@@ -501,18 +520,35 @@ test('persistent entries contain compact facts, traces, actual scores and render
 });
 
 test('scoring-version updates use cached metrics without ESPN requests, while extraction updates refetch', async () => {
-    const page = app(url => jsonResponse(url.includes('/summary?') ? summary() : scoreboard()));
+    const page = app(url => jsonResponse(url.includes('/summary?') ? summary() : scoreboard({
+        events: [game(), game('five', 'post', '33', '31')]
+    })));
     await page.run('loadGames(11, 2, 2026)');
     for (const [key, value] of page.storage) {
-        const saved = JSON.parse(value); saved.rulesVersion = 0;
-        if (saved.data.evaluation) { saved.data.evaluation.points = 999; saved.data.evaluation.watchable = false; }
+        const saved = JSON.parse(value); saved.rulesVersion = 2;
+        if (key === 'summerall:decision_123' && saved.data.evaluation) {
+            saved.data.evaluation.points = 999; saved.data.evaluation.watchable = false;
+        }
+        if (key === 'summerall:decision_five' && saved.data.evaluation) {
+            saved.data.evaluation.points = 5; saved.data.evaluation.watchable = true;
+            saved.data.evaluation.recommendation = { eligible: true, threshold: 3, points: 5, decision: true };
+        }
         page.storage.set(key, JSON.stringify(saved));
     }
     const scored = app(() => { throw new Error('Scoring update must not refetch'); }, { storage: page.storage });
     await scored.run('loadGames(11, 2, 2026)');
     assert.equal(scored.calls.length, 0);
-    assert.match(scored.element('watchable-games').innerHTML, /Home Team/);
-    assert.equal(JSON.parse(scored.storage.get('summerall:decision_123')).data.evaluation.points, 6);
+    assert.equal((scored.element('watchable-games').innerHTML.match(/game-card/g) || []).length, 1);
+    assert.equal(scored.element('spoiler-count').textContent, 1);
+    const sixDecision = JSON.parse(scored.storage.get('summerall:decision_123'));
+    assert.equal(sixDecision.rulesVersion, 3);
+    assert.equal(sixDecision.data.evaluation.points, 6);
+    assert.equal(sixDecision.data.evaluation.watchable, true);
+    const fiveDecision = JSON.parse(scored.storage.get('summerall:decision_five'));
+    assert.equal(fiveDecision.rulesVersion, 3);
+    assert.equal(fiveDecision.data.evaluation.points, 5);
+    assert.equal(fiveDecision.data.evaluation.watchable, false);
+    assert.equal(fiveDecision.data.evaluation.recommendation.threshold, 6);
     for (const [key, value] of scored.storage) {
         const saved = JSON.parse(value); saved.extractionVersion = 0;
         scored.storage.set(key, JSON.stringify(saved));
@@ -552,7 +588,11 @@ test('clearing during discovery or a summary request prevents late persistent wr
 });
 
 test('developer mode is opt-in, warns about spoilers, inspects every game, and removes traces when disabled', async () => {
-    const fixtures = [game(), game('blowout', 'post', '40', '3'), game('scheduled', 'pre')];
+    const starred = game('starred', 'post', '37', '36');
+    starred.status.period = 5;
+    starred.competitions[0].competitors[0].records[0].summary = '11-1';
+    starred.competitions[0].competitors[1].records[0].summary = '10-2';
+    const fixtures = [starred, game(), game('blowout', 'post', '40', '3'), game('scheduled', 'pre')];
     const page = app(url => jsonResponse(url.includes('/summary?') ? summary() : scoreboard({ events: fixtures })));
     page.run('setupDeveloperMode()');
     await page.run('loadGames(11, 2, 2026)');
@@ -564,15 +604,18 @@ test('developer mode is opt-in, warns about spoilers, inspects every game, and r
     toggle.checked = true; toggle.handlers.change();
     const inspection = page.element('developer-content').innerHTML;
     assert.equal(page.element('developer-section').classList.contains('hidden'), false);
-    assert.equal((inspection.match(/data-game-id=/g) || []).length, 3);
-    assert.equal((inspection.match(/data-rule-id=/g) || []).length, 27);
+    assert.equal((inspection.match(/data-game-id=/g) || []).length, 4);
+    assert.equal((inspection.match(/data-rule-id=/g) || []).length, 36);
     assert.match(inspection, /37/);
     assert.match(inspection, /40/);
     assert.match(inspection, /finalMargin/);
     assert.match(inspection, /Required data unavailable/);
     assert.match(inspection, /Game not completed/);
     assert.match(inspection, /Weekly maximum/);
-    assert.match(inspection, /3 stars/);
+    assert.match(inspection, /Recommendation threshold: ≥ 6 points/);
+    assert.match(inspection, /Stars: 1/);
+    assert.match(inspection, /At least 8 points; 1 star/);
+    assert.match(inspection, /Recommended with 6–7 points; no stars/);
     assert.match(inspection, /not-requested/);
     assert.equal(page.calls.length, before);
     toggle.checked = false; toggle.handlers.change();

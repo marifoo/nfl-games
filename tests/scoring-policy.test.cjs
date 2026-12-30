@@ -29,11 +29,30 @@ test('drama alternatives and shootout tiers preserve known evidence',()=>{
  assert.equal(category('shootout',{combinedScore:55,finalMargin:30,minQ4Margin:7}).points,1);
  assert.equal(category('shootout',{combinedScore:65,finalMargin:30,endQ3Margin:10}).points,2);
 });
-test('winner-first stars and independent immutable ranking',()=>{
- for(const [scores,stars] of [[[8,6,5,3,2],[3,1,0,0,0]],[[4,4,3],[3,3,0]],[[6,6,5],[3,3,0]],[[3],[3]],[[2,1],[0,0]]]){
- const items=scores.map(points=>({metrics:{completed:true},evaluation:{points,watchable:points>=3}}));
- assert.deepEqual(W.rankWeek(items).map(x=>x.ranking.stars),stars); assert.ok(items.every(x=>!x.ranking));
+test('pure-threshold stars, six-point recommendation cutoff, and independent immutable ranking',()=>{
+ const five = W.evaluate({...base,combinedScore:63,finalMargin:1,homeRecordDifferential:2,awayRecordDifferential:2});
+ assert.equal(five.points,5); assert.equal(five.watchable,false); assert.equal(five.recommendation.threshold,6);
+ const six = W.evaluate({...base,combinedScore:65,finalMargin:1,homeRecordDifferential:2,awayRecordDifferential:2});
+ assert.equal(six.points,6); assert.equal(six.watchable,true);
+ for(const [scores,stars] of [[[10,8,7,6,5],[1,1,0,0,0]],[[8,8,7],[1,1,0]],[[7,7,6],[0,0,0]],[[6],[0]],[[5,4],[0,0]]]){
+ const items=scores.map(points=>({metrics:{completed:true},evaluation:{points,watchable:points>=6}}));
+ const ranked=W.rankWeek(items);
+ assert.deepEqual(ranked.map(x=>x.ranking.stars),stars); assert.ok(items.every(x=>!x.ranking));
  }
+ const explanations=W.rankWeek([8,6,5].map(points=>({metrics:{completed:true},evaluation:{points,watchable:points>=6}}))).map(x=>x.ranking.explanation);
+ assert.deepEqual(explanations,['At least 8 points; 1 star','Recommended with 6–7 points; no stars','Not recommended; no stars']);
+ const lowScoring = W.evaluate({...base,combinedScore:28,finalMargin:1,overtime:true,q4TyingOrGoAhead:true,q4ScoreClockUpperBound:120,homeRecordDifferential:2,awayRecordDifferential:2});
+ assert.equal(lowScoring.points,6); assert.equal(lowScoring.watchable,true);
+ const edgeRanked = W.rankWeek([
+  {id:'done',metrics:{completed:true},evaluation:{points:6,watchable:true}},
+  {id:'nonwatchable',metrics:{completed:true},evaluation:{points:9,watchable:false}},
+  {id:'live',metrics:{completed:false},evaluation:{points:10,watchable:true}}
+ ]);
+ const nonWatchable = edgeRanked.find(x=>x.id==='nonwatchable').ranking;
+ assert.equal(nonWatchable.stars,0); assert.equal(nonWatchable.explanation,'Not recommended; no stars');
+ const live = edgeRanked.find(x=>x.id==='live').ranking;
+ assert.equal(live.stars,0); assert.equal(live.rank,null); assert.equal(live.tiedForFirst,false);
+ assert.equal(live.explanation,'Not recommended; no stars');
 });
 
 test('a proved drama clock upper bound cannot disprove the five-minute tier', () => {

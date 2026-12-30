@@ -2,7 +2,7 @@
 
 - **Spoiler-Free Recommendations**: Shows only team names and pre-game records for recommended games
 - **Smart Analysis**: Automatically identifies exciting games based on multiple criteria
-- **Star Ratings**: Recommended games receive stars according to points and weekly ranking
+- **Star Ratings**: Recommended games receive a star when they reach the star point threshold
 - **Spoiler Zone**: Optional section to view full scores and quarter-by-quarter breakdowns
 - **Developer Mode**: Explicit opt-in inspection of all games, metrics, scoring traces, and ranking explanations (reveals spoilers)
 - **Clear Cache**: Remove app-owned persistent and memory caches
